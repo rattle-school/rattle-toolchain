@@ -1,0 +1,35 @@
+name: Check the release
+
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 6 * * 1" # Mondays, to notice if the download changes or stops working
+
+permissions:
+  contents: read
+
+env:
+  URL: https://github.com/rattle-school/rattle-toolchain/releases/download/3237c14-1
+  NAME: rattle-3237c14-linux-x86_64
+
+jobs:
+  # The archive is Anthropic's source plus the compiler and its notices, and nothing else.
+  repack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download the release and check its hash
+        run: |
+          mkdir release && cd release
+          curl -fL --retry 3 --remote-name-all "$URL/$NAME.tar.gz" "$URL/SHA256SUMS"
+          cmp SHA256SUMS ../SHA256SUMS
+          sha256sum -c SHA256SUMS
+          tar -xzf "$NAME.tar.gz" "$NAME/rattle/build/rattle"
+      - name: Pack it again from Anthropic's source
+        run: |
+          git clone --quiet https://github.com/anthropics/rattle upstream
+          ./pack.sh upstream "$PWD/release/$NAME/rattle/build/rattle" repacked
+      - name: Compare the two, byte for byte
+        run: cmp <(gunzip -c "release/$NAME.tar.gz") <(gunzip -c "repacked/$NAME.tar.gz")

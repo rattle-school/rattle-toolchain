@@ -1,0 +1,9 @@
+rattle-toolchain
+Copyright 2026 Rattle School
+
+An independent project. Not made, endorsed or reviewed by Anthropic.
+
+The releases contain Rattle, copyright 2026 Anthropic PBC, under the Apache
+License 2.0: https://github.com/anthropics/rattle
+Each archive holds its LICENSE and NOTICE, the notices that those name, and in
+rattle/build/notices the licenses of everything linked into the compiler.
